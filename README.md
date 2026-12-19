@@ -10,7 +10,7 @@ A small offline-first React Native app for a field agent who visits small shops 
   - *Today's visits* — list of visits logged today, with an offline banner, a "N visits waiting to sync" counter and pull-to-refresh.
   - *Log a visit* — shop name (required), outcome (Sale / No sale / Follow-up / Closed), a note, and an optional shop-front photo (camera or gallery).
 - **Saved on the phone** — every visit is written to local storage first (AsyncStorage) and loaded again on launch, so visits survive an app restart. Saving never waits for the network.
-- **Sync status on every visit** — Pending, Synced, or Failed (tap to retry). Visits sync to a fake endpoint (`jsonplaceholder.typicode.com/posts`).
+- **Sync status on every visit** — Pending, Synced, or Failed (tap to retry). Visits sync to a fake endpoint (`jsonplaceholder.typicode.com/posts`) as multipart form data, with the shop-front photo attached as a file. The fake endpoint accepts the upload but does not store it.
 - **Retry when it fails** — failed visits retry with exponential backoff (2s, 4s, 8s … capped at 30s). Each request has an 8s timeout, so a weak connection counts as a failure and is retried.
 - **Sync triggers** — right after saving, when the network comes back (NetInfo), when the app returns to the foreground, and on pull-to-refresh. Only one sync runs at a time.
 
@@ -67,10 +67,13 @@ Covers the sync batch (success/failure mix, total failure, empty list), backoff 
 3. Kill and reopen the app — the visits are still there.
 4. Turn the network on — they flip to **Synced**.
 
+Screenshot taken with the network off: the offline banner, a visit with a photo still **Pending** ("1 visit waiting to sync"), and an earlier visit already **Synced**.
+
+![Offline: pending visit with photo](docs/offline-screenshot.png)
+
 To see retries, set `SIMULATED_FAILURE_RATE = 0.5` in `src/config/urls.ts`.
 
 ## Known limits
 
-- The shop photo is saved on the phone and shown in the list, but only a `hasPhoto` flag is sent to the server — the image file itself is not uploaded.
 - Failed visits are retried on any error, including 4xx responses, and there is no cap on attempts.
 - Camera is not available on the iOS simulator; use the gallery option there.

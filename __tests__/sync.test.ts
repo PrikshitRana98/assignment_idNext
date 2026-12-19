@@ -5,7 +5,7 @@ jest.mock('@react-native-community/netinfo', () => ({
   default: { fetch: jest.fn(), addEventListener: jest.fn() },
 }));
 
-import { backoffDelay, syncBatch } from '@/helper/syncService';
+import { backoffDelay, buildVisitForm, syncBatch } from '@/helper/syncService';
 import reducer, { addVisit, hydrate, markFailed, markSynced } from '@/redux/reducers/visits';
 import { Visit } from '@/models/Visit';
 import { loadVisits, saveVisits } from '@/utils/visitStorage';
@@ -76,5 +76,24 @@ describe('visit storage (survives restart)', () => {
   it('returns [] when nothing is saved', async () => {
     await saveVisits([]);
     expect(await loadVisits()).toEqual([]);
+  });
+});
+
+describe('buildVisitForm', () => {
+  const parts = (v: Visit) => {
+    const seen: [string, any][] = [];
+    const Real = global.FormData;
+    (global as any).FormData = class { append(k: string, val: any) { seen.push([k, val]); } };
+    try { buildVisitForm(v); } finally { (global as any).FormData = Real; }
+    return seen;
+  };
+  it('sends the visit fields and the id', () => {
+    const p = Object.fromEntries(parts(mk('a', { note: 'hi' })));
+    expect(p).toMatchObject({ id: 'a', shopName: 'Shop a', outcome: 'Sale', note: 'hi' });
+    expect(p.photo).toBeUndefined();
+  });
+  it('attaches the photo file when the visit has one', () => {
+    const p = Object.fromEntries(parts(mk('a', { photoUri: 'file:///x.jpg' })));
+    expect(p.photo).toEqual({ uri: 'file:///x.jpg', name: 'a.jpg', type: 'image/jpeg' });
   });
 });

@@ -12,23 +12,29 @@ const MAX_DELAY_MS = 30000;
 
 export type Sender = (visit: Visit) => Promise<void>;
 
-/** Sends one visit to the fake endpoint. `id` is sent so the server can de-duplicate retries. */
+/** Builds the request body. Multipart so the shop-front photo (if any) is uploaded with the visit. */
+export const buildVisitForm = (visit: Visit): FormData => {
+  const form = new FormData();
+  form.append('id', visit.id); // idempotency key: lets a real server de-duplicate retries
+  form.append('shopName', visit.shopName);
+  form.append('outcome', visit.outcome);
+  form.append('note', visit.note);
+  form.append('createdAt', String(visit.createdAt));
+  if (visit.photoUri) {
+    form.append('photo', { uri: visit.photoUri, name: `${visit.id}.jpg`, type: 'image/jpeg' } as any);
+  }
+  return form;
+};
+
+/** Sends one visit (and its photo) to the fake endpoint. */
 export const sendVisit: Sender = async visit => {
   if (Math.random() < SIMULATED_FAILURE_RATE) {
     throw new Error('Simulated server failure');
   }
-  await axios.post(
-    VISITS_SYNC_URL,
-    {
-      id: visit.id,
-      shopName: visit.shopName,
-      outcome: visit.outcome,
-      note: visit.note,
-      createdAt: visit.createdAt,
-      hasPhoto: !!visit.photoUri,
-    },
-    { timeout: 8000 },
-  );
+  await axios.post(VISITS_SYNC_URL, buildVisitForm(visit), {
+    headers: { 'Content-Type': 'multipart/form-data' },
+    timeout: visit.photoUri ? 30000 : 8000, // photos need longer on a weak connection
+  });
 };
 
 export const backoffDelay = (attempts: number) =>
