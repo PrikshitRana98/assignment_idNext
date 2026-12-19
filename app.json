@@ -13,15 +13,7 @@
     "ios": {
       "supportsTablet": true,
       "buildNumber": "1.0.0",
-      "bundleIdentifier": "boilerplate.expo",
-      "entitlements": {
-        "aps-environment": "production"
-      },
-      "infoPlist": {
-        "UIBackgroundModes": [
-          "remote-notification"
-        ]
-      }
+      "bundleIdentifier": "boilerplate.expo"
     },
     "android": {
       "versionCode": 1,
@@ -39,22 +31,13 @@
     ],
     "plugins": [
       "expo-font",
-      "expo-secure-store",
-      "@react-native-firebase/app",
-      "@react-native-firebase/messaging",
       [
-        "expo-build-properties",
+        "expo-image-picker",
         {
-          "ios": {
-            "useFrameworks": "static",
-            "forceStaticLinking": [
-              "RNFBApp",
-              "RNFBMessaging"
-            ]
-          }
+          "cameraPermission": "Allow $(PRODUCT_NAME) to take a photo of the shop front.",
+          "photosPermission": "Allow $(PRODUCT_NAME) to pick a shop photo."
         }
-      ],
-      "expo-image"
+      ]
     ],
     "experiments": {
       "reactCompiler": true
