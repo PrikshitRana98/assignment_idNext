@@ -14,7 +14,6 @@
       "supportsTablet": true,
       "buildNumber": "1.0.0",
       "bundleIdentifier": "boilerplate.expo",
-      "googleServicesFile": "./GoogleService-Info.plist",
       "entitlements": {
         "aps-environment": "production"
       },
@@ -25,7 +24,6 @@
       }
     },
     "android": {
-      "googleServicesFile": "./google-services.json",
       "versionCode": 1,
       "allowBackup": false,
       "package": "boilerplate.expo",
